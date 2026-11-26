@@ -23,7 +23,7 @@
 	},
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/PatternVoid/n8n-nodes-trendguru.git"
+		"url": "https://github.com/PatternVoid/TrendGuru-n8n.git"
 	},
 	"scripts": {
 		"build": "n8n-node build",
@@ -62,6 +62,6 @@
 		"n8n-workflow": "*"
 	},
 	"bugs": {
-		"url": "https://github.com/PatternVoid/n8n-nodes-trendguru/issues"
+		"url": "https://github.com/PatternVoid/TrendGuru-n8n/issues"
 	}
 }
