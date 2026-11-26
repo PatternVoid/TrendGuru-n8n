@@ -1,0 +1,195 @@
+{
+  "name": "Google Drive video to TikTok, Instagram Reel and YouTube Short (TrendGuru)",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "mode": "id",
+          "value": ""
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "id": "0f73cffe-4b75-5997-b0e8-d309bfc3291c",
+      "name": "New File in Folder",
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "298aaf82-8b73-5558-a02a-e5016612e20b",
+              "leftValue": "={{ $json.mimeType }}",
+              "rightValue": "video/",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e7840972-3a76-5e1e-9cde-4f28dfc350e2",
+      "name": "Only Videos",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.id }}"
+        },
+        "options": {}
+      },
+      "id": "4c4760f5-d2f1-5989-912f-242f047803bb",
+      "name": "Download Video",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "upload",
+        "binaryPropertyName": "data",
+        "options": {}
+      },
+      "id": "9d97b894-763c-51e7-a970-6078ab14286d",
+      "name": "Upload to TrendGuru",
+      "type": "n8n-nodes-trendguru.trendGuru",
+      "typeVersion": 1,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "post",
+        "operation": "create",
+        "publishMode": "now",
+        "accountIds": [],
+        "text": "={{ $('New File in Folder').item.json.name.replace(/\\.[^.]+$/, '') }}",
+        "media": {
+          "items": [
+            {
+              "source": "id",
+              "mediaId": "={{ $json.id }}"
+            }
+          ]
+        },
+        "additionalFields": {
+          "platformOptions": "={{ JSON.stringify({ instagram: { kind: 'reel' }, tiktok: { privacy: 'public' }, youtube: { title: $('New File in Folder').item.json.name.replace(/\\.[^.]+$/, '').slice(0, 100), visibility: 'public' } }) }}",
+          "idempotencyKey": "={{ 'drive-' + $('New File in Folder').item.json.id }}",
+          "wait": false
+        }
+      },
+      "id": "7ee22a3a-5ef1-5432-a75d-f04a3742851f",
+      "name": "Publish Short Video",
+      "type": "n8n-nodes-trendguru.trendGuru",
+      "typeVersion": 1,
+      "position": [
+        960,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## New video in Google Drive to TikTok, Instagram Reel and YouTube Short\n\n1. Pick the folder in **New File in Folder** and add Google Drive credentials to both Drive nodes.\n2. In **Publish Short Video** pick one TikTok, one Instagram and one YouTube account.\n\nThe file name becomes the caption and the YouTube title. A vertical video up to 3 minutes is shown by YouTube as a Short. Three accounts are three credits.",
+        "height": 260,
+        "width": 460
+      },
+      "id": "ddd945b4-6b59-5cb4-a74d-fa3b42e90094",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -320
+      ]
+    }
+  ],
+  "connections": {
+    "New File in Folder": {
+      "main": [
+        [
+          {
+            "node": "Only Videos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only Videos": {
+      "main": [
+        [
+          {
+            "node": "Download Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Video": {
+      "main": [
+        [
+          {
+            "node": "Upload to TrendGuru",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload to TrendGuru": {
+      "main": [
+        [
+          {
+            "node": "Publish Short Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

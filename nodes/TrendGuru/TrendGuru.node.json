@@ -1,0 +1,19 @@
+{
+	"node": "n8n-nodes-trendguru.trendGuru",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Marketing & Content", "Communication"],
+	"alias": ["social media", "post", "schedule", "instagram", "tiktok", "youtube", "facebook", "linkedin", "x"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://trend.guru/docs"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://trend.guru/docs"
+			}
+		]
+	}
+}

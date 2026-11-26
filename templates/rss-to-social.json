@@ -1,0 +1,80 @@
+{
+  "name": "RSS feed item to several networks (TrendGuru)",
+  "nodes": [
+    {
+      "parameters": {
+        "feedUrl": "https://example.com/feed.xml",
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        }
+      },
+      "id": "1416ace9-e621-57ed-8180-a5ab0920765f",
+      "name": "New Feed Item",
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "post",
+        "operation": "create",
+        "publishMode": "now",
+        "accountIds": [],
+        "text": "={{ $json.title }}\n\n{{ $json.link }}",
+        "media": {},
+        "additionalFields": {
+          "idempotencyKey": "={{ 'rss-' + ($json.guid || $json.link).hash() }}",
+          "wait": false
+        }
+      },
+      "id": "1801ea21-f0bc-5522-9d44-9a405af406b4",
+      "name": "Publish Post",
+      "type": "n8n-nodes-trendguru.trendGuru",
+      "typeVersion": 1,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## RSS feed item to several networks\n\n1. Set the feed address in **New Feed Item**.\n2. In **Publish Post** pick the TrendGuru credential and the accounts.\n\nThe Idempotency Key is built from the feed item, so the same item is never posted twice within 24 hours. Every account is one credit; on X a post with a link costs more.",
+        "height": 260,
+        "width": 460
+      },
+      "id": "24a43571-14f7-52f1-b146-bd98d518fbf3",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -320
+      ]
+    }
+  ],
+  "connections": {
+    "New Feed Item": {
+      "main": [
+        [
+          {
+            "node": "Publish Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

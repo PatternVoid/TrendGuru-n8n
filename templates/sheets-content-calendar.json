@@ -1,0 +1,211 @@
+{
+  "name": "Google Sheets content calendar to scheduled posts (TrendGuru)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "id": "40956adb-dc52-53ce-b880-fce7e5b57c1b",
+      "name": "Every Hour",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Calendar"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "ready"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "17643a48-f23a-5ee1-93bf-a2915faa6e42",
+      "name": "Read Ready Rows",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "post",
+        "operation": "create",
+        "publishMode": "schedule",
+        "publishAt": "={{ $json['Publish At'] }}",
+        "accountIds": "={{ $json['Account IDs'] }}",
+        "text": "={{ $json.Text }}",
+        "media": {
+          "items": [
+            {
+              "source": "url",
+              "url": "={{ $json['Media URL'] || '' }}",
+              "type": "auto"
+            }
+          ]
+        },
+        "additionalFields": {
+          "idempotencyKey": "={{ 'sheet-row-' + String($json.row_number).padStart(4, '0') + '-' + String($json['Publish At']).hash() }}"
+        }
+      },
+      "id": "fef4e6ac-7f20-5834-954f-d4e7616509ee",
+      "name": "Schedule Post",
+      "type": "n8n-nodes-trendguru.trendGuru",
+      "typeVersion": 1,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Calendar"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $('Read Ready Rows').item.json.row_number }}",
+            "Status": "scheduled",
+            "Post ID": "={{ $json.id }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Post ID",
+              "displayName": "Post ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "777ba4c5-6335-5c67-93b5-0575e989a8f5",
+      "name": "Mark Row Scheduled",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Google Sheets content calendar to scheduled posts\n\nSheet **Calendar** with columns: `Status`, `Publish At` (ISO date and time, for example 2026-03-01T09:00:00+01:00), `Text`, `Media URL` (optional), `Account IDs` (comma-separated TrendGuru account IDs), `Post ID`.\n\n1. Set the spreadsheet in both Google Sheets nodes.\n2. Add the TrendGuru credential.\n\nRows with Status `ready` are scheduled once an hour, then marked `scheduled` with the post ID.",
+        "height": 260,
+        "width": 460
+      },
+      "id": "c34abb94-a341-52a7-95f9-2f109d90be1a",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -320
+      ]
+    }
+  ],
+  "connections": {
+    "Every Hour": {
+      "main": [
+        [
+          {
+            "node": "Read Ready Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Ready Rows": {
+      "main": [
+        [
+          {
+            "node": "Schedule Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Post": {
+      "main": [
+        [
+          {
+            "node": "Mark Row Scheduled",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

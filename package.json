@@ -1,0 +1,67 @@
+{
+	"name": "n8n-nodes-trendguru",
+	"version": "0.1.0",
+	"description": "n8n community node for TrendGuru: publish and schedule posts to Instagram, TikTok, YouTube, Facebook Pages, LinkedIn and X, upload media, read analytics and react to publishing webhooks",
+	"license": "MIT",
+	"homepage": "https://trend.guru/docs",
+	"keywords": [
+		"n8n-community-node-package",
+		"n8n",
+		"trendguru",
+		"social media",
+		"publishing",
+		"scheduling",
+		"instagram",
+		"tiktok",
+		"youtube",
+		"facebook",
+		"linkedin"
+	],
+	"author": {
+		"name": "TrendGuru",
+		"email": "info@trend.guru"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/PatternVoid/n8n-nodes-trendguru.git"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"build:watch": "tsc --watch",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"test": "vitest run",
+		"release": "n8n-node release",
+		"prepublishOnly": "n8n-node prerelease"
+	},
+	"files": [
+		"dist",
+		"templates"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/TrendGuruApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/TrendGuru/TrendGuru.node.js",
+			"dist/nodes/TrendGuru/TrendGuruTrigger.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "^0.56.1",
+		"eslint": "9.39.4",
+		"prettier": "3.8.3",
+		"release-it": "20.2.0",
+		"typescript": "5.9.3",
+		"vitest": "^3.2.4"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	},
+	"bugs": {
+		"url": "https://github.com/PatternVoid/n8n-nodes-trendguru/issues"
+	}
+}

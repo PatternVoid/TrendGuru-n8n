@@ -1,0 +1,109 @@
+{
+  "name": "Failed post alert to Telegram (TrendGuru)",
+  "nodes": [
+    {
+      "parameters": {
+        "events": [
+          "post.failed",
+          "post.partial"
+        ],
+        "options": {}
+      },
+      "id": "96ff4f61-392c-5c20-ba07-d4fea0b18b21",
+      "name": "Post Failed",
+      "type": "n8n-nodes-trendguru.trendGuruTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "8c4f8821-f5ad-5abd-a43a-095735f24694"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e679c3de-7dfc-5cdb-8167-84efc8729236",
+              "name": "message",
+              "type": "string",
+              "value": "={{ 'TrendGuru: post ' + $json.data.post.id + ' is ' + $json.data.post.status + '\\n' + ($json.data.post.text || '').slice(0, 200) + '\\n\\n' + $json.data.post.targets.filter((t) => t.status === 'failed').map((t) => t.platform + ': ' + (t.error ? t.error.message : 'no details')).join('\\n') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "cd088403-534f-58ce-9e64-52681ee1340c",
+      "name": "Build Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "f5c9bc47-a35c-59be-ab49-9c1c3b659a95",
+      "name": "Send Telegram Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Failed post alert\n\n1. Add the TrendGuru credential to **Post Failed** (the key needs the webhooks scopes) and activate the workflow. The node creates the webhook in TrendGuru and removes it when the workflow is turned off.\n2. Set the chat in **Send Telegram Alert**, or replace that node with Slack and keep `{{ $json.message }}` as the text.\n\nn8n must be reachable on a public https address.",
+        "height": 260,
+        "width": 460
+      },
+      "id": "ad31c157-29d6-5a4d-ac89-334a6561bfd6",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -320
+      ]
+    }
+  ],
+  "connections": {
+    "Post Failed": {
+      "main": [
+        [
+          {
+            "node": "Build Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Alert": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

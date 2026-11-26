@@ -1,0 +1,19 @@
+{
+	"node": "n8n-nodes-trendguru.trendGuruTrigger",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Marketing & Content", "Communication"],
+	"alias": ["social media", "webhook", "post published", "post failed"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://trend.guru/docs"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://trend.guru/docs"
+			}
+		]
+	}
+}

@@ -1,0 +1,186 @@
+{
+  "name": "Weekly account analytics digest by email (TrendGuru)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "71921c95-b10b-56f1-a751-fcb267a86cf1",
+      "name": "Every Monday",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "analytics",
+        "operation": "getAccounts",
+        "days": 7,
+        "accountIds": [],
+        "output": "accounts"
+      },
+      "id": "1b720042-9a12-5830-bd31-32652d47c26f",
+      "name": "Account Analytics",
+      "type": "n8n-nodes-trendguru.trendGuru",
+      "typeVersion": 1,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const lines = $input.all().map((item) => {\n  const row = item.json;\n  const sign = (value) => (value === null || value === undefined ? 'n/a' : value > 0 ? '+' + value : String(value));\n  const engagement = row.engagement?.period ?? {};\n  return [\n    row.account.platform + ' @' + row.account.username,\n    'followers ' + (row.current?.followers ?? 'n/a') + ' (' + sign(row.followers?.period) + ')',\n    'posts ' + (row.content?.posts ?? 0),\n    'views ' + (engagement.views ?? 0),\n    'likes ' + (engagement.likes ?? 0),\n    'comments ' + (engagement.comments ?? 0),\n  ].join(' | ');\n});\nreturn [{ json: { accounts: lines.join('\\n') || 'No connected accounts.' } }];"
+      },
+      "id": "77633316-e2b3-521f-8752-dde7c7da4906",
+      "name": "Summarize Accounts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "analytics",
+        "operation": "getTopPosts",
+        "days": 7,
+        "limit": 5,
+        "sort": "views",
+        "filters": {}
+      },
+      "id": "7233c728-5653-562c-bf6c-c20a7d44b902",
+      "name": "Top Posts",
+      "type": "n8n-nodes-trendguru.trendGuru",
+      "typeVersion": 1,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const top = $input.all().filter((item) => item.json.id).map((item, index) => {\n  const post = item.json;\n  return (index + 1) + '. ' + post.account.platform + ' @' + post.account.username + ' | views ' + (post.views ?? 0) + ' | likes ' + (post.likes ?? 0) + ' | ' + (post.url ?? '');\n});\nconst accounts = $('Summarize Accounts').first().json.accounts;\nreturn [{ json: { subject: 'Weekly social digest', text: 'Accounts, last 7 days\\n' + accounts + '\\n\\nTop posts by views\\n' + (top.join('\\n') || 'No posts in this period.') } }];"
+      },
+      "id": "71af3406-9cab-5e49-a27b-02419794d671",
+      "name": "Build Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "",
+        "toEmail": "",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "2b097375-7ef1-599d-a90d-ab802bf2972c",
+      "name": "Send Digest",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Weekly analytics digest\n\n1. Add the TrendGuru credential to both TrendGuru nodes (the key needs the analytics scope).\n2. Set sender, recipient and SMTP credential in **Send Digest**, or replace it with Slack and keep `{{ $json.text }}` as the text.\n\nEvery Monday at 09:00 it sends followers, posts and engagement of every account for the last 7 days and the five most viewed posts.",
+        "height": 260,
+        "width": 460
+      },
+      "id": "67ede6a6-d32f-5460-984a-17b437a47e16",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -320
+      ]
+    }
+  ],
+  "connections": {
+    "Every Monday": {
+      "main": [
+        [
+          {
+            "node": "Account Analytics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Account Analytics": {
+      "main": [
+        [
+          {
+            "node": "Summarize Accounts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize Accounts": {
+      "main": [
+        [
+          {
+            "node": "Top Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Top Posts": {
+      "main": [
+        [
+          {
+            "node": "Build Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Digest": {
+      "main": [
+        [
+          {
+            "node": "Send Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
