@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-trendguru",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "n8n community node for TrendGuru: publish and schedule posts to Instagram, TikTok, YouTube, Facebook Pages, LinkedIn and X, upload media, read analytics and react to publishing webhooks",
 	"license": "MIT",
 	"homepage": "https://trend.guru/docs",
