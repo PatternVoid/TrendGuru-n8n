@@ -1,4 +1,4 @@
-# n8n-nodes-trendguru
+# TrendGuru for n8n
 
 An [n8n](https://n8n.io) community node for [TrendGuru](https://trend.guru), an API that publishes and schedules posts to Instagram, TikTok, YouTube, Facebook Pages, LinkedIn and X from one request.
 
@@ -11,7 +11,7 @@ API reference: <https://trend.guru/docs>
 
 ## Installation
 
-Follow the [community nodes installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) in the n8n documentation. In n8n open **Settings > Community Nodes > Install** and enter:
+Follow the [community nodes installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) in the n8n documentation. In n8n open **Settings > Community Nodes > Install** and enter the npm package name:
 
 ```
 n8n-nodes-trendguru
